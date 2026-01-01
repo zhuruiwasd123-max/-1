@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>致雷悦诗：我最深情的告白</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google 字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <!-- 引入 Babel 用于浏览器端解析 JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- 引入 Canvas Confetti 用于烟花效果 -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Noto Serif SC', serif;
+            margin: 0;
+            background: #fff5f5;
+            overflow-x: hidden;
+        }
+        .serif-display {
+            font-family: 'Playfair Display', serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff5f5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #fecdd3;
+            border-radius: 10px;
+        }
+    </style>
+
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@19.0.0",
+        "react-dom/client": "https://esm.sh/react-dom@19.0.0/client",
+        "framer-motion": "https://esm.sh/framer-motion@12.0.0",
+        "lucide-react": "https://esm.sh/lucide-react@0.460.0",
+        "@google/genai": "https://esm.sh/@google/genai@1.34.0"
+      }
+    }
+    </script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect, useRef } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { motion, AnimatePresence } from 'framer-motion';
+        import { Heart, Stars, BookHeart, Sparkles, Quote } from 'lucide-react';
+        import { GoogleGenAI } from "@google/genai";
+
+        const PROPOSAL_TARGET = "雷悦诗";
+
+        const App = () => {
+          const [step, setStep] = useState('envelope'); 
+          const [noButtonPos, setNoButtonPos] = useState({ x: 0, y: 0 });
+          const [aiPoem, setAiPoem] = useState('');
+          const [isGenerating, setIsGenerating] = useState(false);
+
+          const generatePoem = async () => {
+            if (isGenerating) return;
+            setIsGenerating(true);
+            try {
+              const ai = new GoogleGenAI({ apiKey: window.process?.env?.API_KEY || '' });
+              const response = await ai.models.generateContent({
+                model: 'gemini-3-flash-preview',
+                contents: `为雷悦诗写一首感人至深的现代求婚诗歌。包含名字，浪漫真挚。`,
+              });
+              setAiPoem(response.text || "雷悦诗，遇见你是我一生中最美的诗。");
+            } catch (error) {
+              setAiPoem("雷悦诗，众里寻他千百度，蓦然回首，你就在灯火阑珊处。愿以此生，换你一世欢颜。");
+            } finally {
+              setIsGenerating(false);
+            }
+          };
+
+          const moveNoButton = () => {
+            const padding = 100;
+            const newX = Math.random() * (window.innerWidth - 200 - padding) + padding;
+            const newY = Math.random() * (window.innerHeight - 80 - padding) + padding;
+            setNoButtonPos({ x: newX, y: newY });
+          };
+
+          const handleYes = () => {
+            setStep('success');
+            const duration = 10 * 1000;
+            const animationEnd = Date.now() + duration;
+            const interval = window.setInterval(() => {
+              const timeLeft = animationEnd - Date.now();
+              if (timeLeft <= 0) return clearInterval(interval);
+              confetti({ particleCount: 40, spread: 70, origin: { y: 0.6 }, colors: ['#fb7185', '#f43f5e', '#fda4af'] });
+            }, 250);
+          };
+
+          return (
+            <div className="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-[#fff1f2] via-[#ffe4e6] to-[#fecdd3] overflow-hidden relative">
+              {/* 背景粒子 */}
+              <div className="fixed inset-0 pointer-events-none z-0">
+                {[...Array(15)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ y: "110vh", x: Math.random() * 100 + "vw", opacity: 0 }}
+                    animate={{ y: "-10vh", opacity: [0, 0.4, 0] }}
+                    transition={{ duration: 15 + Math.random() * 10, repeat: Infinity, ease: "linear" }}
+                    className="absolute text-rose-300/40"
+                  >
+                    <Heart fill="currentColor" size={24} />
+                  </motion.div>
+                ))}
+              </div>
+
+              <AnimatePresence mode="wait">
+                {step === 'envelope' && (
+                  <motion.div
+                    key="envelope"
+                    initial={{ scale: 0.8, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 1.1, opacity: 0, rotateY: 90 }}
+                    className="cursor-pointer z-10"
+                    onClick={() => setStep('story')}
+                  >
+                    <div className="bg-white w-80 h-52 md:w-[450px] md:h-[300px] shadow-2xl rounded-xl flex items-center justify-center border-b-[12px] border-rose-200 relative">
+                      <div className="flex flex-col items-center gap-4 text-center">
+                        <Heart className="text-rose-500 animate-bounce" size={56} fill="#fb7185" />
+                        <p className="text-rose-800 text-2xl font-bold">雷悦诗 亲启</p>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+
+                {step === 'story' && (
+                  <motion.div key="story" className="max-w-3xl w-full space-y-8 z-10 text-center">
+                    <h2 className="text-4xl font-bold text-rose-900 mb-8">我们的时光</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {["初见", "陪伴", "欢笑", "承诺"].map((t, i) => (
+                        <div key={i} className="bg-white/60 p-6 rounded-xl border border-white">
+                          <h3 className="text-rose-600 font-bold mb-2">{t}</h3>
+                          <p className="text-gray-600 text-sm">在这里写下属于你们的故事片段...</p>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-8 p-6 bg-white/40 rounded-2xl">
+                      <button onClick={generatePoem} className="bg-rose-500 text-white px-6 py-3 rounded-full flex items-center gap-2 mx-auto">
+                        <BookHeart size={20}/> {isGenerating ? "生成中..." : "AI 浪漫告白"}
+                      </button>
+                      {aiPoem && <p className="mt-6 italic text-rose-800 leading-relaxed">{aiPoem}</p>}
+                    </div>
+                    <button onClick={() => setStep('question')} className="mt-6 text-rose-500 underline">继续向前...</button>
+                  </motion.div>
+                )}
+
+                {step === 'question' && (
+                  <motion.div key="question" className="text-center space-y-12 z-10">
+                    <Heart size={100} className="text-rose-500 mx-auto" fill="#f43f5e" />
+                    <div className="space-y-4">
+                      <h2 className="text-5xl font-black text-rose-900">{PROPOSAL_TARGET}</h2>
+                      <p className="text-2xl text-rose-700 italic">“你愿意陪我走完余生吗？”</p>
+                    </div>
+                    <div className="flex flex-col md:flex-row items-center justify-center gap-8">
+                      <button onClick={handleYes} className="bg-rose-500 text-white px-12 py-4 rounded-full text-xl font-bold shadow-xl">我愿意 ❤️</button>
+                      <button 
+                        style={{ position: noButtonPos.x ? 'fixed' : 'relative', left: noButtonPos.x, top: noButtonPos.y }}
+                        onMouseEnter={moveNoButton} 
+                        className="bg-white/80 text-gray-400 px-8 py-4 rounded-full border">考虑一下</button>
+                    </div>
+                  </motion.div>
+                )}
+
+                {step === 'success' && (
+                  <motion.div key="success" className="text-center space-y-8 z-10">
+                    <h1 className="text-6xl font-black text-rose-600">雷悦诗，我爱你！</h1>
+                    <p className="text-2xl text-rose-800">往后余生，全都是你。</p>
+                    <Heart fill="#fb7185" className="text-rose-400 mx-auto" size={80} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          );
+        };
+
+        const container = document.getElementById('root');
+        const root = createRoot(container);
+        root.render(<App />);
+    </script>
+</body>
+</html>
